@@ -1,0 +1,22 @@
+(()=>{
+const el=id=>document.getElementById(id),p=new URLSearchParams(location.search);
+if(el('city')){
+const city=p.get('town');
+if([...el('city').options].some(o=>o.value===city))el('city').value=city;
+if(p.has('m')&&Number(p.get('m'))>0&&Number(p.get('m'))<=100000)el('area').value=Number(p.get('m')).toFixed(2);
+if(p.get('mode')==='house')el('mode').value='house';
+if(p.has('extra')&&Number(p.get('extra'))>=0&&Number(p.get('extra'))<100000)el('edge').value=Number(p.get('extra')).toFixed(2);
+el('area').dispatchEvent(new Event('input',{bubbles:true}));
+}
+if(el('filter')){
+const norm=x=>x.toLowerCase().replaceAll('ё','е').trim();
+el('filter').oninput=()=>{let n=0;for(const t of document.querySelectorAll('details')){t.hidden=!norm(t.textContent).includes(norm(el('filter').value));if(!t.hidden)n++}
+for(const g of document.querySelectorAll('.qblock'))g.hidden=!g.querySelector('details:not([hidden])');
+el('count').textContent='Ответов — '+n};
+}
+if(el('beds')){
+const apply=()=>{let n=0;for(const t of document.querySelectorAll('[data-bed]')){t.hidden=!!((el('beds').value&&el('beds').value!==t.dataset.bed)||(el('floors').value&&el('floors').value!==t.dataset.floors));if(!t.hidden)n++}el('nr').textContent=n?'Вариантов — '+n:'Нет такого сочетания. Снимите один из фильтров.'};
+el('beds').onchange=el('floors').onchange=apply;apply()
+}
+if(location.hash.startsWith('#qa')){let q=document.getElementById(location.hash.slice(1));if(q){q.open=true;q.scrollIntoView()}}
+})();
