@@ -20,3 +20,18 @@ el('beds').onchange=el('floors').onchange=apply;apply()
 }
 if(location.hash.startsWith('#qa')){let q=document.getElementById(location.hash.slice(1));if(q){q.open=true;q.scrollIntoView()}}
 })();
+;(()=>{
+const slug=location.pathname.split('/').pop(),title=document.querySelector('article h1');if(!title)return;
+const home=slug.match(/^home-(\d+)\.html$/),town=/^town-\d+\.html$/.test(slug),service=slug.endsWith('-39.html');
+if(!home&&!town&&!service)return;
+const box=document.createElement('div');box.className='directory';
+const townName=town?document.querySelector('article p').textContent.split(' · ').pop():'';
+for(const k of ['plitka','dom']){
+if(home&&k==='plitka')continue;
+const a=document.createElement('a');
+a.href='cena-'+k+'.html'+(home?'?area='+home[1]+'#compare':town?'?town='+encodeURIComponent(townName)+'#compare':'');
+a.textContent=home?'Сравнить сметы на '+home[1]+' м² →':k==='plitka'?'Цена мощения':'Стоимость дома';
+box.append(a);
+}
+title.after(box);
+})();
