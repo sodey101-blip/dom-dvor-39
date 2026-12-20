@@ -25,7 +25,7 @@ top=''.join(a(f,t) for f,t in nav)
 header=header.replace('<a href="index.html#guides">Памятки</a>',top)
 footer=footer.replace('</footer>','<span>'+a('sources.html','Источники и методика')+'</span></footer>')
 sty='<link rel="stylesheet" href="region.css">'
-js='<script defer src="region.js"></script>'
+js='<script defer src="region.js?v=2"></script>'
 database=json.loads(read('knowledge.json'));catalog=[];allpages=[]
 for f in Path('.').glob('*.html'):
  h=read(f.name)
@@ -130,6 +130,21 @@ page('projects.html','Проекты домов от 64 до 192 м²','Девя
 page('sources.html','Как устроены расчёты','Дом и Двор 39 · Калининградская область','<p>В основе примеров — арифметика и геометрия прямоугольных участков. Параметры запаса, фасовки, проёмов и цены условные. Для заказа подставьте результаты измерений и спецификацию поставщика. Предложения по домам — собственные эскизные программы помещений.</p><h2>Источники тем</h2><p>Редакция ориентировалась на типовые вопросы о мощении, состав комплектаций и описание планировок в открытых предложениях. Сторонние компании не являются исполнителями этого справочника.</p>'+links([a('https://dvorik39.ru/faq','Вопросы о плитке'),a('https://artau.ru/ceny/','Комплектации домов'),a('https://kaliningrad.cian.ru/kupit-dom-dlya-postoyannogo-prozhivaniya-kaliningradskaya-oblast-zelenogradsk-malinovka-01178594/','Примеры предложений Циан')])+'<h2>Открытые данные</h2>'+links([a('knowledge.json','Справочник JSON'),a('smeta.csv','Шаблон CSV'),a('llms.txt','Указатель'),a('README.md','Памятки')]),'AboutPage')
 assert len(cases)==500
 database.update(examples=cases,faq=faqdata,concepts=models,places=towns)
+# Keep budget links crawlable and available without client scripting.
+database['estimate_tools']=[dict(name=name,url=base+f) for f,name in [('prices.html','Сравнение смет'),('cena-plitka.html','Цена мощения'),('cena-dom.html','Стоимость дома')]]
+for f in allpages:
+ h=(out/f).read_text(encoding='utf-8')
+ model=re.fullmatch(r'home-([0-9]+)\.html',f)
+ town=next((x['city'] for x in towns if x['url']==base+f),None)
+ if model:
+  box=links([a('cena-dom.html?area='+model[1]+'#compare','Сравнить сметы на '+model[1]+' м² →')])
+ elif town or f.endswith('-39.html') or f in ('dom.html','plitka.html','komplekt.html','smeta.html','parkovka.html','dorozhki.html','projects.html','services.html'):
+  query='?town='+quote(town)+'#compare' if town else ''
+  box=links([a('cena-plitka.html'+query,'Цена мощения'),a('cena-dom.html'+query,'Стоимость дома')])
+ else:
+  continue
+ write(f,h.replace('</h1>','</h1>'+box,1))
+write('region.js',read('region.js').replace('const slug=location.pathname',"if(document.querySelector('article h1 + .directory'))return;const slug=location.pathname"))
 write('knowledge.json',dump(database))
 write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+base+('' if f=='index.html' else f)+'</loc></url>' for f in allpages)+'</urlset>')
 write('llms.txt',read('llms.txt')+'\n'+''.join(f'- [{t}]({base+f})\n' for f,t in nav)+'- [Данные]('+base+'knowledge.json)\n')
