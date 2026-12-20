@@ -35,3 +35,13 @@ box.append(a);
 }
 title.after(box);
 })();
+;(()=>{
+const h=document.querySelector('article h1');if(!h)return;
+const k=location.pathname.split('/').pop(),m=k.match(/^home-(\d+)\.html$/);
+const box=document.createElement('div');box.className='directory';
+for(const [target,label] of [['audit.html','Проверить смету'],[m?'plans.html?area='+m[1]:'plans.html','Планировка дома'],['photo.html','Посчитать плитку по фото']]){
+ if(target.split('?')[0]===k)continue;
+ const a=document.createElement('a');a.href=target;a.textContent=label;box.append(a)
+}
+h.parentNode.insertBefore(box,h.nextElementSibling?.classList.contains('directory')?h.nextElementSibling.nextSibling:h.nextSibling);
+})();
