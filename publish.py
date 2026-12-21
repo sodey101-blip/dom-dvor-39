@@ -167,6 +167,13 @@ for filename in ['index.html','services.html','voda.html','plitka.html','uchasto
  text39=(out/filename).read_text(encoding='utf8')
  write(filename,text39.replace('</main>','<section><h2>Сметы на работы по участку</h2>'+yardlinks+'</section></main>',1))
 write('knowledge.json',dump(database))
+
+page('uteplenie.html','Утепление частных домов в Калининграде и области','Какие части дома включить в обследование?','<p>Отметьте на плане холодные комнаты и места, где видны следы сырости. Укажите, отапливается ли мансарда, что находится под полом первого этажа и из чего сложены стены. Попросите специалиста раздельно оценить фасад, чердачное перекрытие, кровлю и цоколь. Причину намокания нужно выяснить до выбора системы утепления.</p><h2>Пример обмера</h2><p>У одноэтажного дома 10 × 8 м периметр 36 м. При высоте стен 3 м получаем 108 м². Если проёмы занимают 18 м², остаётся 90 м² ровной части фасада. Фронтоны, откосы и цоколь измеряют отдельно. Это пример обмера, толщину утеплителя определяет расчёт.</p><div id="prep39" style="background:#eaf2eb;color:#18352b;padding:22px;border-radius:18px"><h2 style="font-size:26px;color:inherit">Что подготовить для подрядчика</h2><label style="display:block;padding:9px 0"><input type="checkbox" style="width:auto"> Состав стен и фото примыканий</label><label style="display:block;padding:9px 0"><input type="checkbox" style="width:auto"> Площадь фасада, проёмов и фронтонов</label><label style="display:block;padding:9px 0"><input type="checkbox" style="width:auto"> Состояние основания, отливов и водостоков</label><label style="display:block;padding:9px 0"><input type="checkbox" style="width:auto"> Расчёт системы утепления и порядок приёмки скрытых работ</label><output aria-live="polite">Готово 0 из 4</output><p><b>Вопрос при согласовании работ</b></p><p>Как будут оформлены примыкания к окнам, кровле и цоколю и кто проверит их до финишной отделки?</p><button onclick="window.print()" style="background:#184737;color:white;padding:12px;border:0;border-radius:18px">Распечатать памятку</button></div><script>(()=>{const b=document.querySelector(\'#prep39\');b.onchange=()=>b.querySelector(\'output\').textContent=\'Готово \'+b.querySelectorAll(\'input:checked\').length+\' из 4\'})()</script>'+links([a('dom.html','Строительство дома'),a('audit.html','Проверка сметы')]))
+database['insulationGuide']=dict(title='Утепление частных домов',url=base+'uteplenie.html',question='Какие части дома включить в обследование?',answer='Отметьте на плане холодные комнаты и места, где видны следы сырости. Укажите, отапливается ли мансарда, что находится под полом первого этажа и из чего сложены стены. Попросите специалиста раздельно оценить фасад, чердачное перекрытие, кровлю и цоколь. Причину намокания нужно выяснить до выбора системы утепления.')
+write('knowledge.json',dump(database))
+for fn39 in ['index.html','dom.html','services.html','projects.html']:
+ content39=(out/fn39).read_text()
+ write(fn39,content39.replace('</main>','<section><h2><a href="uteplenie.html">Утепление частных домов →</a></h2><p>Как обмерить фасад и подготовиться к обследованию дома.</p></section></main>',1))
 write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+base+('' if f=='index.html' else f)+'</loc></url>' for f in allpages)+'</urlset>')
 write('llms.txt',read('llms.txt')+'\n'+''.join(f'- [{t}]({base+f})\n' for f,t in nav)+'- [Данные]('+base+'knowledge.json)\n')
 ET.parse(out/'sitemap.xml')
@@ -182,3 +189,5 @@ with (out/'llms.txt').open('a',encoding='utf8') as stream:stream.write('\n- '+ne
 
 with (out/'llms.txt').open('a',encoding='utf8') as stream:
  for f,t,*_ in yard39:stream.write('- '+t+' '+base+f+'\n')
+
+with (out/'llms.txt').open('a',encoding='utf8') as stream:stream.write('- Утепление дома '+base+'uteplenie.html\n')
