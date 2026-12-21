@@ -186,6 +186,30 @@ for fn in ['index.html', 'services.html', 'dom.html', 'voda.html', 'uteplenie.ht
  write(fn,raw39.replace('</main>','<div style="padding:20px"><h2>Инженерные системы и ремонт частного дома</h2><p><a style="text-decoration:underline" href="skvazhina.html">Скважина и ввод воды в дом ↗</a></p><p><a style="text-decoration:underline" href="septik.html">Септик или станция биологической очистки ↗</a></p><p><a style="text-decoration:underline" href="vodochistka.html">Водоподготовка для частного дома ↗</a></p><p><a style="text-decoration:underline" href="krovlya.html">Ремонт кровли и замена водостоков ↗</a></p><p><a style="text-decoration:underline" href="otoplenie.html">Модернизация отопления в частном доме ↗</a></p></div>'+'</main>',1))
 database['homeSystems']=records39
 write('knowledge.json',dump(database))
+drytitle='Гидроизоляция подвала и дренаж в Калининграде — пакет «Сухой дом»'
+drydesc='Для частных домов Калининграда и области. Сначала определяем, откуда поступает вода. Затем согласуем гидроизоляцию, отвод воды и восстановление участка по одной схеме.'
+drybody="""<h2>Когда стоит обследовать подвал</h2>
+<p>Мокрый шов между полом и стеной после дождя, налёт на цоколе или капли на холодных трубах требуют разных проверок. По одному фото нельзя определить, нужен ли дренаж по всему периметру.</p>
+<h2>Что входит в пакет</h2>
+<ol><li><b>Обследование.</b> Сопоставляем места намокания внутри с расположением водостоков, отмостки, вводов коммуникаций и существующего водоотвода снаружи. Уточняем, есть ли признаки конденсата или утечки.</li>
+<li><b>Гидроизоляция подвала.</b> В смете разделяем подготовку основания, ремонт швов и вводов, обработку стен и защиту покрытия. Способ работ выбирает специалист с учётом конструкции и доступа к фундаменту.</li>
+<li><b>Дренаж и ливнёвка.</b> Если дренаж нужен, отдельно согласуем трассу, ревизии, допустимое место отвода и обслуживание. Сток с крыши показываем на плане отдельно.</li>
+<li><b>Восстановление и приёмка.</b> Фиксируем скрытые работы на фото, передаём схему и перечень точек обслуживания. Согласуем проверку после осадков и восстановление дорожек, газона и отмостки.</li></ol>
+<h2>Пример обмера</h2><p>Условный дом 8 × 10 м имеет периметр 36 м. Если обследуют только две смежные стены длиной 8 и 10 м, при высоте обработки 1,5 м получается 27 м² до вычета проёмов. Длину дренажа определяют по трассе с учётом выпуска. Она может отличаться от периметра.</p>
+<div id="dry39" style="padding:20px;background:#ebf3ed;color:#173e35;border-radius:16px"><h2>Памятка перед выездом</h2><p>Отметьте, что уже подготовили. Для затопленного помещения достаточно описания с безопасного места.</p>"""
+for note39 in ['Даты появления воды и связь с дождём или оттепелью','Фото мокрых участков и отметка уровня воды','План подвала с размерами стен и расположением труб','Фото водостоков, отмостки и дорожек у дома','Сведения о старом дренаже и предыдущем ремонте']:
+ drybody+='<label style="display:block;padding:10px 0"><input type="checkbox" style="width:auto;margin-right:10px">'+note39+'</label>'
+drybody+="""<output aria-live="polite">Готово 0 из 5</output> <button class="btn" onclick="window.print()">Распечатать</button></div>
+<script>(()=>{const box=document.getElementById('dry39');box.onchange=()=>box.querySelector('output').textContent='Готово '+box.querySelectorAll('input:checked').length+' из 5'})()</script>
+<h2>Можно ли обойтись без раскопки всего двора?</h2><p>Попросите сравнить локальное устранение причины и комплексные работы. Если намокание сосредоточено у одного водостока, уточните, как проверят результат исправления стока до решения о земляных работах. Если потребуется вскрытие грунта у фундамента, порядок и безопасность работ должен определить профильный специалист.</p>
+<p><a href="drenazh.html">Дренаж и ливнёвка</a> · <a href="voda.html">Осмотр участка после дождя</a> · <a href="audit.html">Проверка сметы</a></p>
+<small>Справочный материал о причинах сырости — <a href="https://extension.umn.edu/som/node/7351">Университет Миннесоты</a>. Проверено 21.12.2026.</small>"""+cta('Сухой дом — обследование подвала, гидроизоляция и дренаж. Населённый пункт, размеры подвала и когда появляется вода: ')
+page('suhoy-dom.html',drytitle,drydesc,drybody)
+database['dryHouse']={'title':drytitle,'description':drydesc,'url':base+'suhoy-dom.html'}
+write('knowledge.json',dump(database))
+for dryfile in ['index.html','drenazh.html','voda.html','services.html','dom.html','uteplenie.html']:
+ dryhtml=(out/dryfile).read_text(encoding='utf8')
+ write(dryfile,dryhtml.replace('</main>','<section><h2><a href="suhoy-dom.html">Сухой дом — гидроизоляция подвала и дренаж →</a></h2><p>Что проверить при намокании стен и как согласовать работы по участку.</p></section></main>',1))
 write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+base+('' if f=='index.html' else f)+'</loc></url>' for f in allpages)+'</urlset>')
 write('llms.txt',read('llms.txt')+'\n'+''.join(f'- [{t}]({base+f})\n' for f,t in nav)+'- [Данные]('+base+'knowledge.json)\n')
 ET.parse(out/'sitemap.xml')
@@ -206,3 +230,5 @@ with (out/'llms.txt').open('a',encoding='utf8') as stream:stream.write('- Уте
 
 with (out/'llms.txt').open('a',encoding='utf8') as f39:
  for rec39 in records39:f39.write('- '+rec39['title']+' '+rec39['url']+'\n')
+
+with (out/'llms.txt').open('a',encoding='utf8') as drylist:drylist.write('- '+drytitle+' '+base+'suhoy-dom.html\n')
