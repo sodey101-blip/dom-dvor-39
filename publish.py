@@ -273,3 +273,12 @@ with (out/'llms.txt').open('a',encoding='utf8') as drylist:drylist.write('- '+dr
 with (out/'llms.txt').open('a',encoding='utf8') as lf:
  for item in dryarticles:lf.write('- '+item['title']+' '+item['url']+'\n')
 print(len(drycross))
+
+# Collapse the complete directory into a keyboard-accessible header menu.
+import re
+for page in out.glob('*.html'):
+    html = page.read_text(encoding='utf8')
+    if 'style.css' not in html: continue
+    html = html.replace('</head>', '<link rel="stylesheet" href="modern.css"></head>', 1)
+    html = re.sub(r'(<header>.*?)<nav>(.*?)</nav>',r'\1<div class="short"><a href="projects.html">Проекты</a><a href="plitka.html">Мощение</a><a href="audit.html">Проверка сметы</a></div><details class="more"><summary>Меню ☰</summary><nav>\2</nav></details>',html,count=1,flags=re.S)
+    page.write_text(html,encoding='utf8')
