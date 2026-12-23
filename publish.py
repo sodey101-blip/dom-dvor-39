@@ -247,6 +247,49 @@ write('knowledge.json',dump(database))
 for dryfile in ['index.html','drenazh.html','voda.html','services.html','dom.html','uteplenie.html']:
  dryhtml=(out/dryfile).read_text(encoding='utf8')
  write(dryfile,dryhtml.replace('</main>','<section><h2><a href="suhoy-dom.html">Сухой дом — гидроизоляция фундаментов, подвалов и дренаж →</a></h2><p>Что проверить при намокании стен и как согласовать работы по участку.</p></section></main>',1))
+frame='ramka-plitki.html'
+ft='Сколько плитки двух цветов нужно для двора с рамкой в Калининграде'
+fd='Рассчитайте фон и окантовку прямоугольной площадки отдельно. Углы рамки учитываются один раз. Все исходные числа в примере условные.'
+source='https://era-39.ru/product/trotuarnaya-plitka-kirpich-6-sm-200h100h60-mm-fistashkovaya/'
+page(frame,ft,fd,'''<section class="panel"><h2>Раскладка по цветам</h2>
+<form id="border39" onsubmit="return false">
+<div class="grid">
+<label>Длина по внешнему краю, м<input type="number" value="8" min=".01" step="any" required></label>
+<label>Ширина по внешнему краю, м<input type="number" value="5" min=".01" step="any" required></label>
+<label>Ширина полосы внутри контура, см<input type="number" value="20" min=".1" step="any" required></label>
+<label>Запас каждого цвета, %<input type="number" value="5" min="0" max="100" step="any" required></label>
+<label>Расход одного формата, шт./м²<input type="number" value="50" min=".01" step="any" required></label></div>
+<p><strong id="split39" aria-live="polite"></strong></p><button type="reset">Вернуть пример</button></form></section>
+<script>
+(()=>{
+const form=document.querySelector('#border39'), result=document.querySelector('#split39');
+function update(){
+ const [l,w,c,p,n]=Array.from(form.querySelectorAll('input'),x=>x.valueAsNumber);
+ const b=c/100;
+ if(!form.checkValidity()||2*b>=Math.min(l,w)){result.textContent='Проверьте поля. Две полосы должны быть уже короткой стороны.';return}
+ const inner=(l-2*b)*(w-2*b), edge=l*w-inner;
+ const line=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:4})+' м² → '+Math.ceil(x*n*(1+p/100)-1e-8)+' шт.';
+ result.textContent='Площадь без запаса, штуки с запасом. Рамка: '+line(edge)+'. Фон: '+line(inner)+'.';
+}
+form.oninput=update;form.onreset=()=>setTimeout(update,0);update()
+})();
+</script>
+<h2>Где теряются восемь плиток</h2>
+<p>На площадке 8 × 5 м периметр равен 26 м. Если умножить его на ширину полосы 0,2 м, получится 5,2 м². Но каждый угол попал сразу в две полосы. Вычтите четыре квадрата 0,2 × 0,2 м. Получится 5,04 м². При расходе 50 шт./м² разница до запаса составит 8 штук.</p>
+<p>Проверка через центр даёт тот же ответ. Внутри остаётся 7,6 × 4,6 = 34,96 м². Вычитаем из 40 м² и получаем площадь рамки. С условным запасом 5% заказываем 265 штук для рамки и 1 836 для фона. Вместе 2 101 штука. Общий расчёт дал бы 2 100, поскольку округление каждого цвета выполняется отдельно.</p>
+<h2>Если рамка проходит только вдоль дорожки</h2>
+<p>Для двух продольных полос без торцов калькулятор замкнутой рамки не подходит. Например, на дорожке 8 × 1,4 м две полосы по 20 см займут 2 × 8 × 0,2 = 3,2 м². Под фон останется 8 м². Если дорожка примыкает к двору, отметьте на плане, какой цвет продолжается в месте стыка.</p>
+<h2>Что уточнить перед доставкой по области</h2>
+<ul><li>Измерьте контур между бордюрами. Полоса входит в площадь мощения. Бортовой камень считайте отдельно.</li>
+<li>Сверьте у поставщика фактический модуль со швом и расход для обоих цветов. Для разных форматов умножайте площади на соответствующие расходы отдельно.</li>
+<li>Попросите схему угла и подрезки у ворот. Запас в примере не учитывает конкретный рисунок или проёмы.</li>
+<li>Запросите по каждому цвету количество штук в ряду и минимальную единицу отпуска. Сравните отгрузку рядами и целыми поддонами до согласования доставки.</li></ul>
+<p>Источник примера расхода на 23.12.2026 — <a href="'''+source+'''">карточка «Кирпич» 200 × 100 × 60 мм в Калининграде</a>. Геометрический расчёт редакции. Размеры площадки и запас выбраны для примера.</p>
+<p><a href="poddony.html">Пересчитать в поддоны</a> · <a href="plitka.html">Мощение участка</a></p>'''+cta('Нужна раскладка двух цветов. Размеры площадки и ширина полосы — '),extra={'datePublished':'2026-12-23','citation':source})
+database['pavingFrame']=dict(title=ft,url=base+frame,answer='Из полной площади вычтите площадь центра со сторонами, уменьшенными на две ширины рамки. Запас и округление считайте отдельно для каждого цвета.',source=source)
+write('knowledge.json',dump(database))
+for fn in ['plitka.html','poddony.html','dorozhki.html']:
+ write(fn,(out/fn).read_text().replace('</main>',card(frame,'Калькулятор двух цветов','Рассчитать рамку и фон без повторного учёта углов.')+'</main>',1))
 write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+base+('' if f=='index.html' else f)+'</loc></url>' for f in allpages)+'</urlset>')
 write('llms.txt',read('llms.txt')+'\n'+''.join(f'- [{t}]({base+f})\n' for f,t in nav)+'- [Данные]('+base+'knowledge.json)\n')
 ET.parse(out/'sitemap.xml')
@@ -282,3 +325,4 @@ for page in out.glob('*.html'):
     html = html.replace('</head>', '<link rel="stylesheet" href="modern.css"></head>', 1)
     html = re.sub(r'(<header>.*?)<nav>(.*?)</nav>',r'\1<div class="short"><a href="projects.html">Проекты</a><a href="plitka.html">Мощение</a><a href="audit.html">Проверка сметы</a></div><details class="more"><summary>Меню ☰</summary><nav>\2</nav></details>',html,count=1,flags=re.S)
     page.write_text(html,encoding='utf8')
+with (out/'llms.txt').open('a',encoding='utf8') as f: f.write('- '+ft+' '+base+frame+'\n')
