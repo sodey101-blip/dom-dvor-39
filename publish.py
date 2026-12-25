@@ -290,7 +290,51 @@ database['pavingFrame']=dict(title=ft,url=base+frame,answer='Из полной �
 write('knowledge.json',dump(database))
 for fn in ['plitka.html','poddony.html','dorozhki.html']:
  write(fn,(out/fn).read_text().replace('</main>',card(frame,'Калькулятор двух цветов','Рассчитать рамку и фон без повторного учёта углов.')+'</main>',1))
-write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+base+('' if f=='index.html' else f)+'</loc></url>' for f in allpages)+'</urlset>')
+area_title='Дом с террасой — как сравнить цену за квадратный метр'
+area_answer='Для одного проекта разделите полную сумму каждой сметы на одинаковую площадь отапливаемых помещений. Сначала убедитесь, что обе суммы включают одинаковую террасу и одинаковый состав работ.'
+area_url=base+'cena-dom.html#area39'
+area_sources=['https://artau.ru/ceny/','https://as-dom39.ru/pricing']
+area_block=f'''<section class="panel" id="area39"><small class="k">Калининград и область · Проверено 25.12.2026</small>
+<h2>{area_title}</h2><p>{area_answer}</p>
+<p>Подрядчик может указать в расчёте площадь наружного контура, сумму площадей комнат или метраж с открытой террасой. Попросите выделить на одном плане все участки, на которые распространяется ставка. Для каждой сметы введите именно её расчётную площадь. Если терраса уже включена, оставьте доплату равной нулю. Если доплата неизвестна, очистите поле.</p>
+<form id="basis39" onsubmit="return false">
+<label>Отапливаемые помещения по одному плану, м²<input type="number" min="0.01" max="10000" step="0.01" required value="96"></label>
+<div class="grid">'''+''.join(f'''<div><h3>Смета {name}</h3>
+<label>Расчётная площадь {name}, м²<input type="number" min="0.01" max="10000" step="0.01" required value="{size}"></label>
+<label>Ставка {name}, ₽/м²<input type="number" min="0.01" max="10000000" step="0.01" required value="{rate}"></label>
+<label>Доплата за террасу {name}, ₽<input type="number" min="0" max="1000000000" step="0.01" required value="0"></label></div>''' for name,size,rate in [('А',114,61000),('Б',96,70000)])+'''
+</div><p><strong aria-live="polite" id="basisResult"></strong></p><button type="reset">Вернуть пример</button></form>
+<script>
+(()=>{
+ const form=document.querySelector('#basis39'),out=document.querySelector('#basisResult');
+ const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
+ function run(){
+ if(!form.checkValidity()){out.textContent='Сравнение приостановлено. Проверьте площади, ставки и обе доплаты.';return}
+ const [s,a,r,x,b,t,y]=Array.from(form.querySelectorAll('input'),el=>el.valueAsNumber);
+ const A=Math.round((a*r+x)*100)/100,B=Math.round((b*t+y)*100)/100;
+ out.textContent='А — '+fmt(A)+' ('+fmt(A/s)+'/м²). Б — '+fmt(B)+' ('+fmt(B/s)+'/м²). '+(A===B?'Суммы равны.':'По введённым строкам '+(A>B?'Б':'А')+' дешевле на '+fmt(Math.abs(A-B))+'.');
+ }
+ form.oninput=run;form.onreset=()=>setTimeout(run,0);run()
+})();
+</script>
+<h3>Почему меньшая ставка может дать больший итог</h3>
+<p>Условный проект, 96 м² внутри и 18 м² открытой террасы. Для иллюстрации взяты стартовые ставки из двух прайсов выше. Способы подсчёта площади и включение террасы придуманы для сравнения и не описывают условия этих компаний.</p>
+<p>В смете А все 114 м² умножили на 61 000 ₽ и получили 6 954 000 ₽. В Б за тот же объём работ посчитали 96 м² по 70 000 ₽, всего 6 720 000 ₽. Разница в пользу Б составляет 234 000 ₽. Если выяснится, что в Б терраса оплачивается отдельно, именно при такой доплате суммы сравняются.</p>
+<h3>Что запросить у строителей до выбора</h3>
+<ol><li>Получите ведомость помещений по этажам. Отдельно отметьте крыльцо, навес и неотапливаемый гараж. Не вычитайте террасу повторно, если её изначально нет в площади дома.</li>
+<li>Сравните по строкам основание террасы, настил, ступени, ограждение и кровлю. Если в одной смете только подготовлены опоры, запросите стоимость остальных работ.</li>
+<li>Уточните доставку до вашего населённого пункта в области, разгрузку и вывоз грунта. Для проверки сетей и отделки используйте <a href="#compare">сравнение комплектаций ниже</a>. Расчёты независимы. Не складывайте их итоги.</li></ol>
+<p>Получившаяся ставка показывает расходы на весь комплект в пересчёте на один тёплый метр. Она не определяет кадастровую площадь или стоимость отдельной террасы.</p></section>'''
+area_path='cena-dom.html'
+area_html=(out/area_path).read_text(encoding='utf8')
+assert area_html.count('<form id="compare"')==1
+area_html=area_html.replace('Срез на 19 декабря 2026 года','Ставки серого ключа проверены 25 декабря 2026 года').replace('<form id="compare"',area_block+'<form id="compare"')
+write(area_path,area_html.replace('</head>','<script type="application/ld+json">'+dump({'@context':'https://schema.org','@type':'WebPageElement','name':area_title,'url':area_url,'description':area_answer,'dateModified':'2026-12-25','citation':area_sources})+'</script></head>',1))
+for fn in ['dom.html','komplekt.html']:
+ write(fn,(out/fn).read_text(encoding='utf8').replace('</main>',card('cena-dom.html#area39',area_title,'Сравнить две сметы с разными расчётными площадями.')+'</main>',1))
+database['houseAreaComparison']=dict(title=area_title,answer=area_answer,url=area_url,sources=area_sources,checked='2026-12-25')
+write('knowledge.json',dump(database))
+write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+base+('' if f=='index.html' else f)+'</loc>'+('<lastmod>2026-12-25</lastmod>' if f in ('dom.html','komplekt.html','cena-dom.html') else '')+'</url>' for f in allpages)+'</urlset>')
 write('llms.txt',read('llms.txt')+'\n'+''.join(f'- [{t}]({base+f})\n' for f,t in nav)+'- [Данные]('+base+'knowledge.json)\n')
 ET.parse(out/'sitemap.xml')
 for f in allpages:
@@ -326,3 +370,5 @@ for page in out.glob('*.html'):
     html = re.sub(r'(<header>.*?)<nav>(.*?)</nav>',r'\1<div class="short"><a href="projects.html">Проекты</a><a href="plitka.html">Мощение</a><a href="audit.html">Проверка сметы</a></div><details class="more"><summary>Меню ☰</summary><nav>\2</nav></details>',html,count=1,flags=re.S)
     page.write_text(html,encoding='utf8')
 with (out/'llms.txt').open('a',encoding='utf8') as f: f.write('- '+ft+' '+base+frame+'\n')
+
+with (out/'llms.txt').open('a',encoding='utf8') as guide:guide.write('- '+area_title+' '+area_url+'\n')
