@@ -334,7 +334,75 @@ for fn in ['dom.html','komplekt.html']:
  write(fn,(out/fn).read_text(encoding='utf8').replace('</main>',card('cena-dom.html#area39',area_title,'Сравнить две сметы с разными расчётными площадями.')+'</main>',1))
 database['houseAreaComparison']=dict(title=area_title,answer=area_answer,url=area_url,sources=area_sources,checked='2026-12-25')
 write('knowledge.json',dump(database))
-write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+base+('' if f=='index.html' else f)+'</loc>'+('<lastmod>2026-12-25</lastmod>' if f in ('dom.html','komplekt.html','cena-dom.html') else '')+'</url>' for f in allpages)+'</urlset>')
+soil_date='2026-12-30'
+soil_file='vyvoz-grunta.html'
+soil_title='Сколько грунта вывезти перед укладкой плитки в Калининграде'
+soil_desc='Рассчитайте объём выемки, рыхлого грунта, массу и число рейсов самосвала для двора или парковки. Учтите грунт, который останется на участке.'
+soil_answer='Для предварительного расчёта умножьте площадь выемки на её среднюю глубину в метрах. Вычтите часть грунта, которую согласовано оставить на участке, в том же измерении. Пересчитайте остаток в рыхлый объём и массу, затем определите число рейсов по меньшей из двух вместимостей — по объёму кузова и разрешённой массе груза.'
+soil_linked=('uchastok.html','plitka.html','parkovka.html','cena-plitka.html')
+soil_sources=['https://www.klgd-stroy.ru/prays-stroitelstvo.html','https://vyvozothodov39.ru/uslugi/vyvoz-grunta-i-betona/']
+soil_body=f'''<p><strong>Краткий ответ.</strong> {soil_answer}</p>
+<p>В Калининграде встречаются предложения по вывозу за рейс и по массе. Поэтому две сметы на мощение нельзя сравнивать, пока не ясно, сколько грунта фактически вынимают, сколько оставляют на участке и как перевозчик измеряет груз.</p>
+<section class="panel" style="margin:24px 0">
+<h2 style="margin-top:0">Калькулятор выемки и рейсов</h2>
+<p>Начальные числа — условный пример двора площадью 60 м². Глубину, коэффициент разрыхления, плотность и ограничения машины нужно заменить значениями из вашего проекта и предложения перевозчика.</p>
+<form id="soil39" onsubmit="return false">
+<div class="grid">
+<label>Площадь выемки, м²<input name="area" type="number" min="0.01" max="100000" step="0.01" value="60" required></label>
+<label>Средняя глубина выемки, см<input name="depth" type="number" min="0" max="300" step="0.1" value="28" required></label>
+<label>Оставляемый грунт до разрыхления, м³<input name="keep" type="number" min="0" max="300000" step="0.01" value="4" required></label>
+<label>Коэффициент увеличения объёма при выемке<input name="bulking" type="number" min="1" max="3" step="0.01" value="1.2" required></label>
+<label>Плотность рыхлого грунта, т/м³<input name="density" type="number" min="0.1" max="4" step="0.01" value="1.6" required></label>
+<label>Полезный объём кузова, м³<input name="capacity" type="number" min="0.1" max="100" step="0.1" value="10" required></label>
+<label>Допустимая масса груза на рейс, тонн<input name="payload" type="number" min="0.1" max="100" step="0.1" value="12" required></label>
+</div><div id="soilResult" role="status" aria-live="polite" style="padding:12px 0;white-space:pre-line;font-size:17px;font-weight:bold"></div>
+<button type="reset">Вернуть условный пример</button>
+</form><p><small>Поля — исходные допущения калькулятора, не нормативы. Число рейсов ориентировочное: перевозчик определяет допустимую загрузку конкретной машины с учётом маршрута, осевых нагрузок и влажности грунта. Расчёт не передаётся на сервер.</small></p>
+</section>
+<script>
+(function(){{
+ const form=document.querySelector('#soil39'),output=document.querySelector('#soilResult');
+ const fmt=x=>x.toLocaleString('ru-RU',{{maximumFractionDigits:3}});
+ function update(){{
+  if(!form.checkValidity()){{output.textContent='Проверьте все поля и допустимые диапазоны.';return}}
+  const get=k=>form.elements[k].valueAsNumber;
+  const volume=get('area')*get('depth')/100,keep=get('keep');
+  if(keep-volume>1e-8){{output.textContent='Оставляемый грунт не может превышать объём выемки.';return}}
+  const removed=Math.max(0,volume-keep),loose=removed*get('bulking'),mass=loose*get('density');
+  const cap=Math.min(get('capacity'),get('payload')/get('density'));
+  const trips=loose>0?Math.max(1,Math.ceil(loose/cap-1e-10)):0;
+  const limit=get('capacity')<=get('payload')/get('density')?'объём кузова':'масса груза';
+  output.textContent='Выемка: '+fmt(volume)+' м³.\\nНа вывоз до разрыхления: '+fmt(removed)+' м³.\\nРыхлый грунт: '+fmt(loose)+' м³. Масса: '+fmt(mass)+' т.\\nРасчётный объём за рейс: '+fmt(cap)+' м³ (ограничение — '+limit+').\\nОриентир: '+trips+' рейс(ов).';
+ }}
+ form.addEventListener('input',update);form.addEventListener('reset',()=>setTimeout(update,0));update();
+}})();
+</script>
+<h2>Пример: почему нужны три рейса вместо двух</h2>
+<ol><li>Площадка 60 м², средняя глубина по проекту 28 см: 60 × 0,28 = 16,8 м³ грунта в исходном состоянии.</li>
+<li>Согласовано оставить 4 м³ в исходном состоянии на участке. На вывоз приходится 12,8 м³ до разрыхления.</li>
+<li>При условном коэффициенте 1,2 это 15,36 м³ рыхлого грунта. При плотности 1,6 т/м³ — 24,576 т.</li>
+<li>Если перевозчик подтверждает полезный кузов 10 м³ и допустимые 12 т груза, по массе в рейс помещается до 7,5 м³. Два таких рейса заберут только 15 м³. Нужен третий рейс.</li></ol>
+<div class="grid"><div class="card"><h3>Только по кузову</h3><p><strong>2 рейса</strong> по расчёту 15,36 ÷ 10 с округлением вверх. Без проверки допустимой массы этот способ может занизить потребность.</p></div><div class="card"><h3>С проверкой массы</h3><p><strong>3 рейса</strong> по расчёту 15,36 ÷ 7,5. Неполный последний рейс и порядок его оплаты согласуйте заранее.</p></div></div>
+<h2>Как посчитать глубину на неровном участке</h2>
+<p>Сначала согласуйте отметки готового покрытия, водоотвод и проект основания. Глубину измеряют от существующей поверхности до проектного низа выемки, а не до верха плитки. При перепаде высот разбейте поверхность на участки с похожей глубиной. Например, 40 м² со средней выемкой 25 см и 20 м² с выемкой 34 см дают 10 + 6,8 = 16,8 м³. Средневзвешенная глубина равна 28 см. Места, где требуется насыпь, считают отдельным объёмом. Не вычитайте насыпь из выемки автоматически: грунт может не подходить для проектной засыпки.</p>
+<p>Эта арифметика не определяет необходимую толщину основания или безопасный способ земляных работ. Не меняйте проектную глубину ради уменьшения числа рейсов. Возле фундаментов и коммуникаций согласуйте проект и фактическое расположение сетей с ответственным специалистом до разработки грунта.</p>
+<h2>Что должно быть в смете</h2><ul>
+<li>Разработка грунта в м³ в исходном состоянии, отдельно от демонтажа старой плитки или бетона.</li>
+<li>Снятие плодородного слоя и временное складирование. Объёмы, пригодные для повторного использования, согласуйте по назначению и месту хранения.</li>
+<li>Погрузка, допустимый объём и масса на рейс, число рейсов, расстояние и простой машины. Уточните подъезд, ширину ворот и место работы техники в вашем населённом пункте области.</li>
+<li>Место законного приёма грунта, допустимый состав, условия приёмки и документы, подтверждающие сдачу. Если грунт смешан с мусором или есть признаки загрязнения, запросите отдельные условия.</li>
+<li>Разделите вывоз грунта и доставку песка, щебня и плитки. Перенесите подтверждённую стоимость в <a href="cena-plitka.html#compare">сравнение двух смет на мощение</a>.</li></ul>
+<h2>Местные источники и дата проверки</h2>
+<p>Проверено 30.12.2026. В <a href="{soil_sources[0]}">публичном прайсе земляных работ в Калининграде</a> отдельно фигурируют снятие растительного слоя, работа техники и вывоз за рейс с кузовом 10 м³. На <a href="{soil_sources[1]}">странице местной услуги вывоза грунта</a> указана работа с массой тяжёлых грузов. Эти источники подтверждают разные способы расчёта. Они не определяют наши цены, безопасную загрузку или свойства вашего грунта. Все остальные числа в примере условны.</p>
+<p>Смотрите также: <a href="uchastok.html">подготовка участка</a> · <a href="parkovka.html">мощение парковки</a> · <a href="poddony.html">количество поддонов плитки</a>.</p>
+'''+cta('Нужна смета на подготовку участка под мощение и расчёт вывоза грунта. Площадь, проектные отметки и фото подъезда приложу.')
+page(soil_file,soil_title,soil_desc,soil_body,extra={'datePublished':soil_date,'dateModified':soil_date,'citation':soil_sources})
+database['soilHaulGuide']=dict(title=soil_title,url=base+soil_file,answer=soil_answer,checked=soil_date,sources=soil_sources,example={'conditional':True,'area_m2':60,'depth_cm':28,'excavated_m3':16.8,'kept_bank_m3':4,'bulking':1.2,'loose_m3':15.36,'density_t_m3':1.6,'mass_t':24.576,'truck_m3':10,'payload_t':12,'effective_m3':7.5,'trips':3})
+for fn in soil_linked:
+ write(fn,(out/fn).read_text(encoding='utf8').replace('</main>',card(soil_file,'Расчёт вывоза грунта','Проверить объём выемки, массу и число рейсов до заказа самосвала.')+'</main>',1))
+write('knowledge.json',dump(database))
+
+write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+base+('' if f=='index.html' else f)+'</loc>'+('<lastmod>'+soil_date+'</lastmod>' if f in (soil_file,*soil_linked) else '<lastmod>2026-12-25</lastmod>' if f in ('dom.html','komplekt.html','cena-dom.html') else '')+'</url>' for f in allpages)+'</urlset>')
 write('llms.txt',read('llms.txt')+'\n'+''.join(f'- [{t}]({base+f})\n' for f,t in nav)+'- [Данные]('+base+'knowledge.json)\n')
 ET.parse(out/'sitemap.xml')
 for f in allpages:
@@ -372,3 +440,5 @@ for page in out.glob('*.html'):
 with (out/'llms.txt').open('a',encoding='utf8') as f: f.write('- '+ft+' '+base+frame+'\n')
 
 with (out/'llms.txt').open('a',encoding='utf8') as guide:guide.write('- '+area_title+' '+area_url+'\n')
+
+with (out/'llms.txt').open('a',encoding='utf8') as guide:guide.write('- '+soil_title+' '+base+soil_file+'\n')
