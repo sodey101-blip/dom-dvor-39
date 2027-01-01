@@ -20,7 +20,7 @@ for f in Path('.').iterdir():
 template=read('index.html')
 header=template[template.index('<header>'):template.index('<main>')]
 footer=template[template.index('<footer>'):template.index('</footer>')+9]
-nav=[('services.html','Услуги'),('projects.html','Проекты'),('cities.html','Города'),('faq.html','Вопросы')]
+nav=[('services.html','Услуги'),('projects.html','Проекты'),('cities.html','Города'),('faq.html','Вопросы'),('video.html','Видео')]
 top=''.join(a(f,t) for f,t in nav)
 header=header.replace('<a href="index.html#guides">Памятки</a>',top)
 footer=footer.replace('</footer>','<span>'+a('sources.html','Источники и методика')+'</span></footer>')
@@ -450,7 +450,10 @@ for fn in gate_related:
  write(fn,(out/fn).read_text(encoding='utf8').replace('</main>',card(gate_file,'Поместятся ли откатные ворота?','Сверьте размеры проёма и свободную длину вдоль забора до заказа ворот и плитки.')+'</main>',1))
 write('knowledge.json',dump(database))
 
-write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+base+('' if f=='index.html' else f)+'</loc>'+('<lastmod>'+gate_date+'</lastmod>' if f in (gate_file,*gate_related) else '<lastmod>'+soil_date+'</lastmod>' if f in (soil_file,*soil_linked) else '<lastmod>2026-12-25</lastmod>' if f in ('dom.html','komplekt.html','cena-dom.html') else '')+'</url>' for f in allpages)+'</urlset>')
+# The video catalogue uses user-supplied media only.
+from video39 import add_videos, VIDEO_NS, VIDEO_DATE
+video_entries,video_changed,video_records=add_videos(base=base,out=out,page=page,write=write,dump=dump,database=database,a=a,card=card,links=links,cta=cta,allpages=allpages)
+write('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="'+VIDEO_NS+'">'+''.join('<url><loc>'+base+('' if f=='index.html' else f)+'</loc>'+('<lastmod>'+VIDEO_DATE+'</lastmod>' if f in video_changed else '<lastmod>'+gate_date+'</lastmod>' if f in (gate_file,*gate_related) else '<lastmod>'+soil_date+'</lastmod>' if f in (soil_file,*soil_linked) else '<lastmod>2026-12-25</lastmod>' if f in ('dom.html','komplekt.html','cena-dom.html') else '') + video_entries.get(f,'')+'</url>' for f in allpages)+'</urlset>')
 write('llms.txt',read('llms.txt')+'\n'+''.join(f'- [{t}]({base+f})\n' for f,t in nav)+'- [Данные]('+base+'knowledge.json)\n')
 ET.parse(out/'sitemap.xml')
 for f in allpages:
@@ -483,7 +486,7 @@ for page in out.glob('*.html'):
     html = page.read_text(encoding='utf8')
     if 'style.css' not in html: continue
     html = html.replace('</head>', '<link rel="stylesheet" href="modern.css"></head>', 1)
-    html = re.sub(r'(<header>.*?)<nav>(.*?)</nav>',r'\1<div class="short"><a href="projects.html">Проекты</a><a href="plitka.html">Мощение</a><a href="audit.html">Проверка сметы</a></div><details class="more"><summary>Меню ☰</summary><nav>\2</nav></details>',html,count=1,flags=re.S)
+    html = re.sub(r'(<header>.*?)<nav>(.*?)</nav>',r'\1<div class="short"><a href="projects.html">Проекты</a><a href="plitka.html">Мощение</a><a href="audit.html">Проверка сметы</a><a href="video.html">Видео</a></div><details class="more"><summary>Меню ☰</summary><nav>\2</nav></details>',html,count=1,flags=re.S)
     page.write_text(html,encoding='utf8')
 with (out/'llms.txt').open('a',encoding='utf8') as f: f.write('- '+ft+' '+base+frame+'\n')
 
@@ -492,3 +495,6 @@ with (out/'llms.txt').open('a',encoding='utf8') as guide:guide.write('- '+area_t
 with (out/'llms.txt').open('a',encoding='utf8') as guide:guide.write('- '+soil_title+' '+base+soil_file+'\n')
 
 with (out/'llms.txt').open('a',encoding='utf8') as guide:guide.write('- '+gate_title+' '+base+gate_file+'\n')
+
+with (out/'llms.txt').open('a',encoding='utf8') as vl:
+ for record in video_records:vl.write("- "+record["title"]+" "+record["url"]+"\n")
